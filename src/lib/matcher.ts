@@ -2,7 +2,7 @@ import Fuse from "fuse.js";
 import { KNOWLEDGE_BASE, type Faq } from "../../shared/knowledge";
 
 /**
- * Offline fallback used when the Claude API is unreachable.
+ * Simulated AI: used when no API key is set or the Claude API is unreachable.
  * Each meaningful word in the question is fuzzy-matched (typo tolerant)
  * against every FAQ's keywords. A word scores 1 for an exact match and less
  * for a fuzzy one; the FAQ with the highest total wins, if it clears MIN_SCORE.

@@ -1,4 +1,4 @@
-import { CheckCheck, Sparkles, WifiOff } from "lucide-react";
+import { Bot, CheckCheck, Sparkles } from "lucide-react";
 import { KNOWLEDGE_BASE } from "../../shared/knowledge";
 import { AGENT_NAME, type Message } from "../hooks/useChat";
 import { Avatar } from "./Avatar";
@@ -58,9 +58,9 @@ export function MessageBubble({ message, showAvatar }: { message: Message; showA
               <Sparkles size={11} /> AI
             </span>
           )}
-          {message.source === "offline" && (
-            <span className="flex items-center gap-0.5" title="AI unavailable: matched from the knowledge base offline">
-              <WifiOff size={11} /> Offline match
+          {message.source === "simulated" && (
+            <span className="flex items-center gap-0.5" title="Simulated AI: answer matched from the FAQ without calling a language model">
+              <Bot size={11} /> Simulated AI
             </span>
           )}
           <span>{time}</span>

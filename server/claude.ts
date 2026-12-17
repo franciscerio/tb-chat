@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { KNOWLEDGE_BASE } from "../shared/knowledge.js";
 import {
+  AI_NOT_CONFIGURED,
   MAX_HISTORY_TURNS,
   MAX_QUESTION_LENGTH,
   type AskRequest,
@@ -136,10 +137,15 @@ export async function handleAsk(request: Request): Promise<Response> {
   const ask = readAskRequest(body);
   if (!ask) return json({ error: "A question is required" }, 400);
 
+  // No key configured: tell the browser once, so it switches to simulated mode for the session.
+  if (!process.env.ANTHROPIC_API_KEY) {
+    return json({ error: "AI not configured", code: AI_NOT_CONFIGURED }, 503);
+  }
+
   try {
     return json(await askClaude(ask));
   } catch (error) {
-    // The browser falls back to offline matching on any non-200 response.
+    // The browser falls back to simulated replies on any non-200 response.
     if (error instanceof Anthropic.AuthenticationError) {
       console.error("[ask] No valid Anthropic credentials");
     } else if (error instanceof Anthropic.RateLimitError) {

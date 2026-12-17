@@ -211,7 +211,9 @@ export function useChat() {
     setState(initialState());
   }, []);
 
-  const askedQuestions = new Set(state.messages.filter((m) => m.role === "user").map((m) => m.text));
+  /** Compare questions ignoring case and punctuation, so typed questions also hide their chip. */
+  const normalize = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const askedQuestions = new Set(state.messages.filter((m) => m.role === "user").map((m) => normalize(m.text)));
   const lastMessage = state.messages[state.messages.length - 1];
   /** Offer feedback buttons right after a grounded bot answer. */
   const canGiveFeedback =
@@ -222,7 +224,7 @@ export function useChat() {
     isTyping,
     canGiveFeedback,
     /** Unasked questions; trimmed to 2 next to the feedback chips so the row stays compact on phones. */
-    suggestions: SUGGESTED_QUESTIONS.filter((q) => !askedQuestions.has(q)).slice(0, canGiveFeedback ? 2 : undefined),
+    suggestions: SUGGESTED_QUESTIONS.filter((q) => !askedQuestions.has(normalize(q))).slice(0, canGiveFeedback ? 2 : undefined),
     send,
     submitHandoff,
     cancelHandoff,

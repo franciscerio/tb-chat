@@ -1,7 +1,8 @@
-import type { AskResponse, HistoryTurn } from "../../shared/api";
+import { AI_NOT_CONFIGURED, type AskResponse, type HistoryTurn } from "../../shared/api";
 import { matchFaq } from "./matcher";
 
-export type ReplySource = "claude" | "offline";
+/** "claude" = live AI reply; "simulated" = keyword-matched FAQ answer (no API needed). */
+export type ReplySource = "claude" | "simulated";
 
 export interface BotReply extends AskResponse {
   source: ReplySource;
@@ -17,11 +18,16 @@ export function wantsHuman(text: string): boolean {
 
 const AI_TIMEOUT_MS = 25_000;
 
+/** Set once the server reports it has no API key, so later messages skip the network call. */
+let aiConfigured = true;
+
 /**
- * Get the bot's reply: Claude first, and the offline matcher if the API is
- * down, slow, or not configured. The demo never dead-ends.
+ * Get the bot's reply: Claude when an API key is configured, otherwise (or if
+ * the API is down or slow) a simulated reply from the same FAQs. The demo never dead-ends.
  */
 export async function getBotReply(question: string, history: HistoryTurn[]): Promise<BotReply> {
+  if (!aiConfigured) return simulatedReply(question);
+
   try {
     const res = await fetch("/api/ask", {
       method: "POST",
@@ -29,21 +35,26 @@ export async function getBotReply(question: string, history: HistoryTurn[]): Pro
       body: JSON.stringify({ question, history }),
       signal: AbortSignal.timeout(AI_TIMEOUT_MS),
     });
-    if (!res.ok) throw new Error(`AI unavailable (${res.status})`);
+    if (!res.ok) {
+      const body = (await res.json().catch(() => null)) as { code?: string } | null;
+      if (body?.code === AI_NOT_CONFIGURED) aiConfigured = false;
+      throw new Error(`AI unavailable (${res.status})`);
+    }
     return { ...((await res.json()) as AskResponse), source: "claude" };
   } catch (error) {
-    console.info("Using offline matcher:", error);
-    return offlineReply(question);
+    if (aiConfigured) console.warn("Claude unavailable, using simulated reply:", error);
+    return simulatedReply(question);
   }
 }
 
-function offlineReply(question: string): BotReply {
+/** Simulated AI: greeting rules plus the typo-tolerant FAQ matcher. */
+function simulatedReply(question: string): BotReply {
   if (GREETING.test(question)) {
     return {
       action: "answer",
       reply: "Happy to help! Ask me about our services, getting started, pricing or after-hours support.",
       sourceIds: [],
-      source: "offline",
+      source: "simulated",
     };
   }
   const match = matchFaq(question);
@@ -52,8 +63,8 @@ function offlineReply(question: string): BotReply {
       action: "handoff",
       reply: "I'm not sure I have the right answer for that one. Let me connect you with someone from our team.",
       sourceIds: [],
-      source: "offline",
+      source: "simulated",
     };
   }
-  return { action: "answer", reply: match.faq.answer, sourceIds: [match.faq.id], source: "offline" };
+  return { action: "answer", reply: match.faq.answer, sourceIds: [match.faq.id], source: "simulated" };
 }

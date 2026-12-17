@@ -18,5 +18,8 @@ export interface AskResponse {
   sourceIds: string[];
 }
 
+/** Error code /api/ask returns when no ANTHROPIC_API_KEY is set. */
+export const AI_NOT_CONFIGURED = "ai_not_configured";
+
 export const MAX_QUESTION_LENGTH = 500;
 export const MAX_HISTORY_TURNS = 8;

@@ -1,6 +1,6 @@
 /**
  * The bot's entire knowledge base. Both the Claude prompt (server) and the
- * offline matcher (browser) read from this one list, so they never disagree.
+ * simulated-mode matcher (browser) read from this one list, so they never disagree.
  *
  * Answers are taken from the FAQ on talentbridging.com.
  */
@@ -9,7 +9,7 @@ export interface Faq {
   topic: string;
   question: string;
   answer: string;
-  /** Words and phrases customers actually type; used by the offline matcher. */
+  /** Words and phrases customers actually type; used by the simulated-mode matcher. */
   keywords: string[];
 }
 
