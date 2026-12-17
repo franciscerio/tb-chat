@@ -24,6 +24,18 @@ A responsive chat prototype that answers customer FAQs from a small knowledge ba
 3. After an answer, the customer can tap **That helped** or **Talk to a person**.
 4. If the question isn't covered (e.g. "Can you help with my visa?"), the customer asks for a person, or they sound upset, the bot **hands off**: an in-chat form collects name and email, a ticket is created, and a (simulated) agent joins with the customer's question as context.
 
+## Tech stack
+
+| Layer | Choice |
+|---|---|
+| **Frontend** | React 19 + TypeScript, built with Vite |
+| **Styling** | Tailwind CSS v4, with Poppins and Montserrat fonts (self-hosted via Fontsource) and Lucide icons |
+| **AI** | Claude API via the official Anthropic TypeScript SDK (`claude-opus-5-5`, structured JSON output) |
+| **Simulated AI** | Fuse.js, for fuzzy keyword matching over the FAQ |
+| **Backend** | A single Vercel Serverless Function (`api/ask.ts`); the same handler runs inside the Vite dev server locally |
+| **State** | React hooks plus `localStorage` (no database needed for the prototype) |
+| **Hosting** | Vercel; every push to `main` redeploys |
+
 ## Key decisions
 
 | Decision | Why |
