@@ -1,0 +1,78 @@
+@import "@fontsource/montserrat/400.css";
+@import "@fontsource/montserrat/500.css";
+@import "@fontsource/montserrat/600.css";
+@import "@fontsource/poppins/500.css";
+@import "@fontsource/poppins/600.css";
+@import "@fontsource/poppins/700.css";
+@import "tailwindcss";
+
+/* Palette and type taken from talentbridging.com */
+@theme {
+  --color-navy: #1c234b;
+  --color-navy-700: #1f2b57;
+  --color-navy-100: #e8eaf3;
+  --color-brand: #e86b32;
+  --color-brand-600: #cf5a24;
+  --color-brand-50: #fdf0e9;
+  --color-canvas: #f4f6fc;
+  --color-ink: #333333;
+  --font-sans: "Montserrat", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Poppins", "Montserrat", ui-sans-serif, system-ui, sans-serif;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-canvas font-sans text-ink antialiased;
+}
+
+h1, h2, h3 {
+  @apply font-display;
+}
+
+/* Light backdrop behind the conversation */
+.chat-backdrop {
+  background-color: var(--color-canvas);
+  background-image: radial-gradient(rgba(28, 35, 75, 0.06) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+/* Diagonal navy + orange stripes, the corner motif used on the site's cards */
+.brand-stripes {
+  position: absolute;
+  pointer-events: none;
+  width: 140px;
+  height: 140px;
+  overflow: hidden;
+}
+.brand-stripes::before,
+.brand-stripes::after {
+  content: "";
+  position: absolute;
+  height: 14px;
+  width: 220px;
+  border-radius: 999px;
+  transform: rotate(45deg);
+}
+.brand-stripes::before { background: var(--color-brand); top: 38px; right: -70px; }
+.brand-stripes::after { background: rgba(255, 255, 255, 0.14); top: 66px; right: -70px; }
+
+@keyframes typing-dot {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+  30% { transform: translateY(-3px); opacity: 1; }
+}
+.typing-dot { animation: typing-dot 1.2s infinite ease-in-out; }
+
+@keyframes message-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.message-in { animation: message-in 180ms ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .typing-dot, .message-in { animation: none; }
+}
