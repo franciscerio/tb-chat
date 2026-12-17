@@ -2,12 +2,25 @@
 
 A responsive chat prototype that answers customer FAQs from a small knowledge base using **Claude**, and hands off to a human whenever it can't help.
 
-**Demo:** _add your Vercel link here_
+- **Live demo:** https://tb-chat-eta.vercel.app/
+- **Source:** https://github.com/franciscerio/tb-chat
+
+> The live demo runs in **simulated AI mode** (no API key configured), which the brief allows. Adding an `ANTHROPIC_API_KEY` in Vercel switches it to live Claude replies with no code changes.
+
+### Try it
+
+| Type or tap | What happens |
+|---|---|
+| "How much does it cost?" | Answers from the Pricing FAQ |
+| "do u work weekends" | Understands different wording and answers from After-hours support |
+| "what kind of servises" | Handles the typo and answers from Our services |
+| "Can you help with my visa?" | Not covered, so it hands off: form, ticket, then an agent joins |
+| "Talk to a person" | Goes straight to the handoff |
 
 ## User flow
 
 1. The customer opens the chat and either taps a suggested question or types their own.
-2. **Claude** answers using only the 5-item knowledge base (taken from the FAQ on talentbridging.com). Each answer shows which topic it came from (e.g. `Pricing`) and an `AI` badge.
+2. The bot answers using only the 5-item knowledge base (taken from the FAQ on talentbridging.com). Each answer shows which topic it came from (e.g. `Pricing`), plus an `AI` badge when Claude wrote it or `Simulated AI` when the keyword matcher chose it.
 3. After an answer, the customer can tap **That helped** or **Talk to a person**.
 4. If the question isn't covered (e.g. "Can you help with my visa?"), the customer asks for a person, or they sound upset, the bot **hands off**: an in-chat form collects name and email, a ticket is created, and a (simulated) agent joins with the customer's question as context.
 
@@ -38,11 +51,9 @@ Without a key, the app runs in **simulated AI mode**, so everything still works 
 
 ## Deploy (Vercel)
 
-1. Push to GitHub and import the repo in Vercel (it detects Vite automatically).
-2. Add the `ANTHROPIC_API_KEY` environment variable.
-3. Deploy. `api/ask.ts` becomes the serverless function.
-
-The `ANTHROPIC_API_KEY` is optional: without it, the deployed demo runs in simulated AI mode.
+1. Import the GitHub repo in Vercel (it detects Vite automatically).
+2. Optional: add the `ANTHROPIC_API_KEY` environment variable for live Claude replies. Without it, the demo runs in simulated AI mode.
+3. Deploy. `api/ask.ts` becomes the serverless function, and every push to `main` redeploys automatically.
 
 ## Project structure
 
@@ -60,14 +71,15 @@ src/components/          header, bubbles, typing indicator, quick replies, hando
 ## AI usage
 
 - **Built with:** Claude Code (Claude Opus 5.5) for scaffolding, UI components and testing, with my direction on product decisions and review.
-- **In the product:** Claude API (`claude-opus-5-5`, low effort for fast replies) with structured JSON output. Server-side refusal fallbacks are enabled, so a declined request is retried on a fallback model automatically.
+- **In the product:** Claude API (`claude-opus-5-5`, low effort for fast replies) with structured JSON output. Server-side refusal fallbacks are enabled, so a declined request is retried on a fallback model automatically. The live demo currently uses simulated mode; the Claude integration activates when an API key is added.
 
 ## What I'd improve next
 
-1. **Real WhatsApp channel:** connect the same `/api/ask` handler to the WhatsApp Business Cloud API webhook.
-2. **Real handoff:** create tickets in a helpdesk (e.g. Zendesk, HubSpot) and stream agent replies back.
-3. **Knowledge base admin:** let the team edit FAQs without a deploy, and log unanswered questions to find gaps.
-4. **Streaming replies and evals:** stream tokens for faster perceived responses, and add a small test set that checks answer accuracy and handoff decisions.
-5. **Analytics:** resolution rate, handoff rate and "That helped" rate.
+1. **Turn on live Claude replies** by adding an API key, with rate limiting on `/api/ask` to protect spend.
+2. **Real WhatsApp channel:** connect the same `/api/ask` handler to the WhatsApp Business Cloud API webhook.
+3. **Real handoff:** create tickets in a helpdesk (e.g. Zendesk, HubSpot) and stream agent replies back.
+4. **Knowledge base admin:** let the team edit FAQs without a deploy, and log unanswered questions to find gaps.
+5. **Streaming replies and evals:** stream tokens for faster perceived responses, and add a small test set that checks answer accuracy and handoff decisions.
+6. **Analytics:** resolution rate, handoff rate and "That helped" rate.
 
 > Prototype: FAQ answers come from talentbridging.com; the human agent and ticket are simulated.
